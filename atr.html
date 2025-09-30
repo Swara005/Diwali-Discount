@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diwali Special Discount</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Great+Vibes&display=swap');
+
+html, body {
+  margin:0; padding:0;
+  width:100%; height:100%;
+  overflow:hidden;
+  font-family: 'Montserrat', sans-serif;
+  background: radial-gradient(circle at top, #1a1a1a, #000);
+  color:#fff;
+}
+canvas {position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;}
+.center {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%, -50%);
+  z-index:2;
+  text-align:center;
+  max-width:90%;
+}
+.greeting {
+  font-family: 'Great Vibes', cursive;
+  font-size: 72px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #FFD700, #FFA500, #FF4500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px rgba(255, 215, 0, 0.9),
+               0 0 45px rgba(255, 140, 0, 0.7);
+  margin-bottom:10px;
+}
+.tagline {
+  font-size:20px;
+  font-weight:400;
+  color:#eee;
+  margin-bottom:30px;
+}
+.badge {
+  display:inline-block;
+  font-size:64px;
+  font-weight:900;
+  padding:25px 60px;
+  border-radius:25px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  border:2px solid rgba(255,215,0,0.5);
+  color:#ffd700;
+  box-shadow:0 0 25px rgba(255,215,0,0.4);
+  animation: pulse 3s infinite ease-in-out;
+}
+@keyframes pulse {
+  0%,100% {transform:scale(1);}
+  50% {transform:scale(1.08);}
+}
+.subtitle {
+  margin-top:25px;
+  font-size:22px;
+  opacity:0.9;
+  color:#ddd;
+}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<div class="center">
+  <div class="greeting"> Happy Diwali </div>
+  <div class="tagline">Celebrate the Festival of Lights with Special Savings</div>
+  <div class="badge" id="discountBadge">—%</div>
+  <div class="subtitle">Your Exclusive Festive Discount</div>
+</div>
+
+<script>
+// Discount with persistence
+function showDiscount(){
+  let stored = localStorage.getItem("diwaliDiscount");
+  if(!stored){
+    stored = Math.floor(Math.random()*10)+1; // 1–10%
+    localStorage.setItem("diwaliDiscount", stored);
+  }
+  document.getElementById('discountBadge').textContent = stored + "%";
+}
+
+// Fireworks
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+let W,H;
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+window.addEventListener('resize',resize); resize();
+
+const particles = [];
+const rockets = [];
+
+function Particle(x,y,color,size,speed,angle,life){
+  this.x=x; this.y=y; this.color=color; this.radius=size; this.life=life;
+  this.vx=Math.cos(angle)*speed; this.vy=Math.sin(angle)*speed;
+}
+Particle.prototype.update=function(){
+  this.x+=this.vx; this.y+=this.vy; this.vy+=0.05; this.life--;
+}
+Particle.prototype.draw=function(){
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,this.radius,0,2*Math.PI);
+  ctx.fillStyle=this.color; ctx.fill();
+}
+
+function Rocket(){
+  this.x = Math.random()*W;
+  this.y = H + 10;
+  this.targetY = Math.random()*H*0.4 + H*0.1;
+  this.color = ["#ff4b2b","#ffa600","#ffd700","#00e5ff","#ff00ff","#ffffff"][Math.floor(Math.random()*6)];
+}
+Rocket.prototype.update=function(){
+  this.y -= 6;
+  if(this.y <= this.targetY){
+    burst(this.x,this.y);
+    this.y = H + 10;
+    this.targetY = Math.random()*H*0.4 + H*0.1;
+  }
+}
+Rocket.prototype.draw=function(){
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,3,0,2*Math.PI);
+  ctx.fillStyle=this.color; ctx.fill();
+}
+
+function burst(x,y){
+  const colors = ["#ff4b2b","#ffa600","#ffd700","#00e5ff","#ff00ff","#ffffff"];
+  for(let i=0;i<70;i++){
+    particles.push(new Particle(
+      x,y,
+      colors[Math.floor(Math.random()*colors.length)],
+      1.5+Math.random()*2,
+      2+Math.random()*3,
+      Math.random()*2*Math.PI,
+      60+Math.random()*40
+    ));
+  }
+}
+
+for(let i=0;i<6;i++) rockets.push(new Rocket());
+
+function loop(){
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,W,H);
+  particles.forEach((p,i)=>{p.update();p.draw(); if(p.life<=0) particles.splice(i,1);});
+  rockets.forEach(r=>{r.update();r.draw();});
+  requestAnimationFrame(loop);
+}
+
+window.onload=function(){
+  showDiscount();
+  loop();
+}
+</script>
+
+</body>
+</html>
